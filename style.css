@@ -6,116 +6,222 @@ body {
   color: #ffd3e4;
   font-family: "Caveat", cursive;
   display: grid;
-  place-items: center;  
+  place-items: center;
   overflow: hidden;
 }
-/* Подарункова коробка */
-section { display: flex; 
-    flex-direction: column; 
-    align-items: center; 
-    gap: 1.5rem; 
-    text-align: center; }
+
+section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  text-align: center;
+  transition: opacity .8s;
+}
+section.out { opacity: 0; }
 [hidden] { display: none !important; }
 
-.gift { position: relative; 
-    width: 150px; 
-    height: 150px; 
-    background: none; 
-    border: 0; 
-    cursor: pointer; }
-.gift .box, .gift .lid { position: absolute; }
-
-.gift .box { bottom: 0; 
-    left: 12px; 
-    right: 12px; 
-    height: 92px; 
-    background: #ff2d87; 
-    border-radius: 6px; }
-.gift .lid { top: 20px; 
-    left: 0; 
-    right: 0; 
-    height: 44px; 
-    background: #ff5aa5; 
-    border-radius: 6px; 
-    z-index: 2;
-             transition: transform .7s cubic-bezier(.3, 1.5, .5, 1); }
-
-/* стрічка по центру */
-.gift .box::before, .gift .lid::before {
-  content: ""; 
-  position: absolute; 
-  left: 50%; 
-  width: 22px; 
-  margin-left: -11px;
-  top: 0; 
-  bottom: 0; 
-  background: #ffd3e4;
+/* ---------- 3D подарункова коробка ---------- */
+.gift {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  perspective: 900px;
+  cursor: pointer;
+  outline: none;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: spin 10s linear infinite;
+}
+@keyframes spin {
+  from { transform: rotateX(-24deg) rotateY(0deg); }
+  to   { transform: rotateX(-24deg) rotateY(360deg); }
 }
 
-.gift.open .lid { transform: translateY(-78px) rotate(-16deg); }
+.cube {
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
 
-#title { font-size: clamp(2.2rem, 9vw, 3.6rem); 
-    color: #ff2d87; 
-    text-shadow: 0 0 22px #ff2d8799;
-    opacity: 0; 
-    transform: translateY(12px);
-    transition: opacity 1s, transform 1s; }
-#title.show { opacity: 1; transform: none;}
-section { transition: opacity .8s; }
-section.out { opacity: 0; }
+/* --s = ширина основи, --h = висота, --c = колір, --rib = стрічка */
+.box { --s: 140px; --h: 92px; --c: #ff2d87; --rib: #ffd3e4; }
+.lid {
+  --s: 152px; --h: 36px; --c: #ff5aa5; --rib: #ffd3e4;
+  transform: translateY(-64px);
+  transition: transform .9s cubic-bezier(.3, 1.4, .5, 1);
+}
+.gift.open .lid { transform: translateY(-170px) rotateZ(-22deg) rotateX(14deg); }
 
-.stage { position: relative; 
-    width: min(94vw, 900px); 
-    height: min(60vh, 430px); 
-    perspective: 1100px;
-    touch-action: pan-y; }
+.f {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--h) / -2);
+  width: var(--s);
+  height: var(--h);
+  background-color: var(--c);
+  /* вертикальна стрічка по центру */
+  background-image: linear-gradient(90deg,
+    transparent 0 calc(50% - 11px),
+    var(--rib) 0 calc(50% + 11px),
+    transparent 0);
+}
+.front  { transform: translateZ(calc(var(--s) / 2)); }
+.back   { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
+.right  { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); filter: brightness(.9); }
+.left   { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.85); }
 
-.card { position: absolute; left: 50%; top: 50%;
-        width: min(52vw, 240px); aspect-ratio: 3 / 4;
-        transform-style: preserve-3d;
-        transition: transform .6s ease, opacity .6s; cursor: pointer; }
+.top, .bottom, .inside { height: var(--s); top: calc(var(--s) / -2); }
+.top {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
+  /* хрест зі стрічок */
+  background-image:
+    linear-gradient(90deg, transparent 0 calc(50% - 11px), var(--rib) 0 calc(50% + 11px), transparent 0),
+    linear-gradient(0deg,  transparent 0 calc(50% - 11px), var(--rib) 0 calc(50% + 11px), transparent 0);
+}
+.bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
+  background-image: none;
+  filter: brightness(.6);
+}
+/* темне "нутро" коробки, видно коли кришка злетіла */
+.inside {
+  transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px));
+  background: #3a0a24;
+  background-image: none;
+}
 
-.inner { position: absolute; 
-    inset: 0; 
-    transform-style: preserve-3d; 
-    transition: transform .7s; }
+#title {
+  font-size: clamp(2.2rem, 9vw, 3.6rem);
+  color: #ff2d87;
+  text-shadow: 0 0 22px #ff2d8799;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 1s, transform 1s;
+}
+#title.show { opacity: 1; transform: none; }
 
-.face { position: absolute; 
-    inset: 0; 
-    background: #fff; 
-    border-radius: 6px; 
-    padding: 10px 10px 40px;
-    backface-visibility: hidden; 
-    box-shadow: 0 10px 30px #000a; }
+/* ---------- Лист ---------- */
+.paper {
+  width: min(90vw, 460px);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 28px 26px;
+  background: linear-gradient(160deg, #fff8f0, #ffe3ee);
+  color: #3a1028;
+  border-radius: 8px;
+  box-shadow: 0 14px 40px #000a;
+  transform-origin: top center;
+  opacity: 0;
+}
+.paper.unfold { animation: unfold 1s ease forwards; }
+.paper.fold   { animation: unfold .7s ease reverse forwards; }
+@keyframes unfold {
+  from { opacity: 0; transform: perspective(900px) rotateX(-90deg) scale(.6); }
+  to   { opacity: 1; transform: perspective(900px) rotateX(0deg)   scale(1); }
+}
+
+#letterText {
+  white-space: pre-wrap;
+  text-align: left;
+  font-size: 1.7rem;
+  line-height: 1.2;
+  min-height: 8rem;
+}
+
+.letter-btn {
+  margin-top: 1.2rem;
+  padding: .5rem 1.4rem;
+  border: 0;
+  border-radius: 999px;
+  background: #ff2d87;
+  color: #fff;
+  font: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .8s;
+}
+.letter-btn.show { opacity: 1; pointer-events: auto; }
+
+/* ---------- Галерея ---------- */
+.stage {
+  position: relative;
+  width: min(94vw, 900px);
+  height: min(60vh, 430px);
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(52vw, 240px);
+  aspect-ratio: 3 / 4;
+  transform-style: preserve-3d;
+  transition: transform .6s ease, opacity .6s;
+  cursor: pointer;
+}
+
+.inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .7s;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  border-radius: 6px;
+  padding: 10px 10px 40px;
+  backface-visibility: hidden;
+  box-shadow: 0 10px 30px #000a;
+}
 
 .front img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
 .front span { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 1.2rem; color: #3a1028; }
 
-.back { transform: rotateY(180deg); 
-    display: grid; 
-    place-items: center; 
-    padding: 20px;
-        font-size: 1.7rem; 
-        line-height: 1.15; 
-        color: #3a1028; 
-        background: linear-gradient(160deg, #fff, #ffe0ee); }
-.nav { display: flex; align-items: center; gap: 1.2rem; font-size: 1.5rem; }
-.nav button { width: 44px; 
-    height: 44px; 
-    border-radius: 50%; 
-    border: 0; 
-    background: #ff2d87; 
-    color: #fff; 
-    font-size: 1.6rem; 
-    cursor: pointer; }
+.back {
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  font-size: 1.7rem;
+  line-height: 1.15;
+  color: #3a1028;
+  background: linear-gradient(160deg, #fff, #ffe0ee);
+}
 .card.flipped .inner { transform: rotateY(180deg); }
 
-.hearts { position: fixed; 
-    inset: 0; 
-    pointer-events: none; 
-    overflow: hidden; 
-    z-index: 50; }
-.heart { position: absolute; 
-    top: -8%; 
-    animation: fall linear forwards; }
+.nav { display: flex; align-items: center; gap: 1.2rem; font-size: 1.5rem; }
+.nav button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: #ff2d87;
+  color: #fff;
+  font-size: 1.6rem;
+  cursor: pointer;
+}
+
+/* ---------- Сердечка ---------- */
+.hearts {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 50;
+}
+.heart { position: absolute; top: -8%; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(115vh) rotate(var(--r)); } }

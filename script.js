@@ -1,9 +1,23 @@
 const gift = document.getElementById("gift");
 const title = document.getElementById("title");
 const intro = document.getElementById("intro");
+const letterScreen = document.getElementById("letterScreen");
+const paper = document.getElementById("paper");
+const letterText = document.getElementById("letterText");
+const letterBtn = document.getElementById("letterBtn");
 const gallery = document.getElementById("gallery");
 
-gift.addEventListener("click", () => {
+
+const LETTER = `Моє сонечко,
+
+З днем народження! Я хочу сказати тобі стільки теплих слів...
+
+Дякую, що ти є.
+
+Люблю тебе ❤️`;
+
+// ---------- 1. подарунок ----------
+function openGift() {
   if (gift.classList.contains("open")) return;   // захист від повторного кліку
   for (let i = 0; i < 40; i++) spawnHeart(Math.random() * 1.2);
   gift.classList.add("open");
@@ -11,19 +25,63 @@ gift.addEventListener("click", () => {
   title.classList.add("show");
 
   setTimeout(() => intro.classList.add("out"), 3000);   // згасання
-  setTimeout(() => {                                    // зміна екранів
+  setTimeout(() => {
     intro.hidden = true;
-    gallery.hidden = false;
-    createCards();
-    update();
+    showLetter();                                       // спочатку лист
   }, 3800);
+}
+gift.addEventListener("click", openGift);
+gift.addEventListener("keydown", e => {
+  if (e.key === "Enter" || e.key === " ") openGift();
 });
 
+// ---------- 2. лист ----------
+let typingTimer = null;
+let typingDone = false;
+
+function finishTyping() {
+  clearInterval(typingTimer);
+  letterText.textContent = LETTER;
+  typingDone = true;
+  letterBtn.classList.add("show");
+}
+
+function showLetter() {
+  letterScreen.hidden = false;
+  paper.classList.add("unfold");
+
+  let i = 0;
+  setTimeout(() => {                       // даємо листу розгорнутись
+    typingTimer = setInterval(() => {
+      letterText.textContent = LETTER.slice(0, ++i);
+      if (i >= LETTER.length) finishTyping();
+    }, 40);
+  }, 900);
+}
+
+// клік по листу пропускає друкування
+paper.addEventListener("click", () => { if (!typingDone) finishTyping(); });
+
+let letterClosed = false;
+function closeLetter() {
+  if (letterClosed) return;
+  letterClosed = true;
+  paper.classList.remove("unfold");
+  paper.classList.add("fold");             // лист згортається
+  setTimeout(() => {
+    letterScreen.hidden = true;
+    gallery.hidden = false;                // і тільки тепер фото
+    createCards();
+    update();
+  }, 750);
+}
+letterBtn.addEventListener("click", closeLetter);
+
+// ---------- 3. галерея ----------
 const DATA = [
   { photo: "photos/1.jpg", caption: "Наш початок", text: "Чим більше часу ми разом, тим дужче я тебе люблю" },
   { photo: "photos/2.jpg", caption: "Ти і я",      text: "Ти моя радість і мій дім" },
-  { photo: "photos/3.jpg", caption: "Мрії",        text: "Попереду ще стільки всього гарного" },
-    { photo: "photos/3.jpg", caption: "фвфвфвв",        text: "фвфвц" }
+  { photo: "photos/3.jpg", caption: "Мрії",        text: "Попереду ще стільки всього гарного" }
 ];
 
 const stage = document.getElementById("stage");
@@ -97,6 +155,7 @@ function onCardClick(i, el) {
   else go(i);                                         // бічну виводимо в центр
 }
 
+// ---------- сердечка ----------
 const SYMBOLS = ["💖", "💗", "💕", "❤️"];
 
 function spawnHeart(delay = 0) {

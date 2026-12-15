@@ -8,12 +8,31 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <section id = "intro">
-        <button id = "gift" 
-        class = "gift">
-            <span class="lid"></span><span class ="box"></span>
-        </button>
+    <!-- 1. Подарунок -->
+    <section id="intro">
+        <div id="gift" class="gift" role="button" tabindex="0" aria-label="Відкрити подарунок">
+            <div class="scene">
+                <div class="cube box">
+                    <i class="f front"></i><i class="f back"></i>
+                    <i class="f left"></i><i class="f right"></i>
+                    <i class="f bottom"></i><i class="f inside"></i>
+                </div>
+                <div class="cube lid">
+                    <i class="f front"></i><i class="f back"></i>
+                    <i class="f left"></i><i class="f right"></i>
+                    <i class="f top"></i><i class="f bottom"></i>
+                </div>
+            </div>
+        </div>
         <h1 id="title"></h1>
+    </section>title"></h1>
+    </section>
+
+    <section id="letterScreen" hidden>
+        <div class="paper" id="paper">
+            <p id="letterText"></p>
+            <button id="letterBtn" class="letter-btn">Згорнути лист ✉</button>
+        </div>
     </section>
 
     <section id="gallery" hidden>
@@ -28,5 +47,4 @@
     <script src="script.js"></script>
     <div class="hearts" id="hearts"></div>
 </body>
-
 </html>
