@@ -1,4 +1,5 @@
 const gift = document.getElementById("gift");
+const title = document.getElementById("title");
 const intro = document.getElementById("intro");
 const letterScreen = document.getElementById("letterScreen");
 const paper = document.getElementById("paper");
@@ -19,6 +20,8 @@ function openGift() {
   if (gift.classList.contains("open")) return;   // захист від повторного кліку
   for (let i = 0; i < 40; i++) spawnHeart(Math.random() * 1.2);
   gift.classList.add("open");
+  title.textContent = "З днем народження, моє сонечко";
+  title.classList.add("show");
 
   setTimeout(() => intro.classList.add("out"), 2200);   // згасання
   setTimeout(() => {
