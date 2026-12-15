@@ -1,12 +1,10 @@
 const gift = document.getElementById("gift");
-const title = document.getElementById("title");
 const intro = document.getElementById("intro");
 const letterScreen = document.getElementById("letterScreen");
 const paper = document.getElementById("paper");
 const letterText = document.getElementById("letterText");
 const letterBtn = document.getElementById("letterBtn");
 const gallery = document.getElementById("gallery");
-
 
 const LETTER = `Моє сонечко,
 
@@ -21,14 +19,12 @@ function openGift() {
   if (gift.classList.contains("open")) return;   // захист від повторного кліку
   for (let i = 0; i < 40; i++) spawnHeart(Math.random() * 1.2);
   gift.classList.add("open");
-  title.textContent = "З днем народження, моє сонечко";
-  title.classList.add("show");
 
-  setTimeout(() => intro.classList.add("out"), 3000);   // згасання
+  setTimeout(() => intro.classList.add("out"), 2200);   // згасання
   setTimeout(() => {
     intro.hidden = true;
     showLetter();                                       // спочатку лист
-  }, 3800);
+  }, 3000);
 }
 gift.addEventListener("click", openGift);
 gift.addEventListener("keydown", e => {

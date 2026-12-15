@@ -2,11 +2,12 @@
 html, body { height: 100%; }
 
 body {
+  height: 100dvh;
   background: radial-gradient(120% 80% at 50% 0%, #4a0c32, #0d0610 62%);
   color: #ffd3e4;
   font-family: "Caveat", cursive;
   display: grid;
-  place-items: center;
+  place-items: center;      /* усе по центру екрана */
   overflow: hidden;
 }
 
@@ -14,6 +15,7 @@ section {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 1.5rem;
   text-align: center;
   transition: opacity .8s;
@@ -24,8 +26,8 @@ section.out { opacity: 0; }
 /* ---------- 3D подарункова коробка ---------- */
 .gift {
   position: relative;
-  width: 260px;
-  height: 260px;
+  width: 300px;
+  height: 300px;
   perspective: 900px;
   cursor: pointer;
   outline: none;
@@ -44,7 +46,7 @@ section.out { opacity: 0; }
 .cube {
   position: absolute;
   left: 50%;
-  top: 55%;
+  top: 58%;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
@@ -57,7 +59,7 @@ section.out { opacity: 0; }
   transform: translateY(-64px);
   transition: transform .9s cubic-bezier(.3, 1.4, .5, 1);
 }
-.gift.open .lid { transform: translateY(-170px) rotateZ(-22deg) rotateX(14deg); }
+.gift.open .lid { transform: translateY(-130px) rotateZ(-22deg) rotateX(14deg); }
 
 .f {
   position: absolute;
@@ -72,40 +74,31 @@ section.out { opacity: 0; }
     var(--rib) 0 calc(50% + 11px),
     transparent 0);
 }
-.front  { transform: translateZ(calc(var(--s) / 2)); }
-.back   { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); filter: brightness(.8); }
-.right  { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); filter: brightness(.9); }
-.left   { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); filter: brightness(.85); }
+/* затемнення граней через inset-тінь (без filter) */
+.s-front  { transform: translateZ(calc(var(--s) / 2)); }
+.s-back   { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 300px rgba(0,0,0,.25); }
+.s-right  { transform: rotateY(90deg)  translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 300px rgba(0,0,0,.12); }
+.s-left   { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); box-shadow: inset 0 0 0 300px rgba(0,0,0,.18); }
 
-.top, .bottom, .inside { height: var(--s); top: calc(var(--s) / -2); }
-.top {
+.s-top, .s-bottom, .s-inside { height: var(--s); top: calc(var(--s) / -2); }
+.s-top {
   transform: rotateX(90deg) translateZ(calc(var(--h) / 2));
   /* хрест зі стрічок */
   background-image:
     linear-gradient(90deg, transparent 0 calc(50% - 11px), var(--rib) 0 calc(50% + 11px), transparent 0),
     linear-gradient(0deg,  transparent 0 calc(50% - 11px), var(--rib) 0 calc(50% + 11px), transparent 0);
 }
-.bottom {
+.s-bottom {
   transform: rotateX(-90deg) translateZ(calc(var(--h) / 2));
   background-image: none;
-  filter: brightness(.6);
+  box-shadow: inset 0 0 0 300px rgba(0,0,0,.4);
 }
 /* темне "нутро" коробки, видно коли кришка злетіла */
-.inside {
+.s-inside {
   transform: rotateX(90deg) translateZ(calc(var(--h) / 2 - 4px));
   background: #3a0a24;
   background-image: none;
 }
-
-#title {
-  font-size: clamp(2.2rem, 9vw, 3.6rem);
-  color: #ff2d87;
-  text-shadow: 0 0 22px #ff2d8799;
-  opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 1s, transform 1s;
-}
-#title.show { opacity: 1; transform: none; }
 
 /* ---------- Лист ---------- */
 .paper {
