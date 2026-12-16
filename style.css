@@ -159,7 +159,7 @@ section.out { opacity: 0; }
 .stage {
   position: relative;
   width: min(94vw, 900px);
-  height: min(60vh, 430px);
+  height: min(64vh, 460px);
   perspective: 1100px;
   touch-action: pan-y;
 }
@@ -168,7 +168,7 @@ section.out { opacity: 0; }
   position: absolute;
   left: 50%;
   top: 50%;
-  width: min(52vw, 240px);
+  width: min(62vw, 300px);          /* трохи більша, щоб влазило більше тексту */
   aspect-ratio: 3 / 4;
   transform-style: preserve-3d;
   transition: transform .6s ease, opacity .6s;
@@ -187,13 +187,51 @@ section.out { opacity: 0; }
   inset: 0;
   background: #fff;
   border-radius: 6px;
-  padding: 10px 10px 40px;
   backface-visibility: hidden;
   box-shadow: 0 10px 30px #000a;
 }
 
-.front img { width: 100%; height: 100%; object-fit: cover; border-radius: 3px; }
-.front span { position: absolute; bottom: 8px; left: 0; right: 0; font-size: 1.2rem; color: #3a1028; }
+/* лицьова сторона: фото + підпис (підпис може бути в кілька рядків) */
+.front {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 10px 8px;
+}
+.front img {
+  flex: 1;
+  min-height: 0;                    /* дає фото стискатися, коли підпис довгий */
+  width: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.front span {
+  flex: none;
+  text-align: center;
+  font-size: 1.2rem;
+  line-height: 1.05;
+  color: #3a1028;
+  padding: 0 4px;
+}
+
+/* зворотна сторона: текст, який можна гортати */
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  padding: 18px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #ff2d87 transparent;
+  font-size: 1.45rem;
+  line-height: 1.15;
+  text-align: center;
+  color: #3a1028;
+  background: linear-gradient(160deg, #fff, #ffe0ee);
+}
+.back-text { margin: auto; }        /* короткий текст по центру, довгий гортається з початку */
+
+.card.flipped .inner { transform: rotateY(180deg); }
 
 .back {
   transform: rotateY(180deg);

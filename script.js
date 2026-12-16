@@ -76,8 +76,9 @@ function showLetter() {
   setTimeout(() => {                       // даємо листу розгорнутись
     typingTimer = setInterval(() => {
       letterText.textContent = LETTER.slice(0, ++i);
+      paper.scrollTop = paper.scrollHeight;
       if (i >= LETTER.length) finishTyping();
-    }, 40);
+    }, 25);
   }, 900);
 }
 
@@ -109,7 +110,7 @@ const DATA = [
   { photo: "photos/6.jpg", caption: "Навіть не уявляв, що буду с тобою", text: "Я колись говир Артему - що чомусь мені здавалося, що я не ским не буду, нікого я не полюблю, як і мене. Але через пару тижнів, з'явилася ти, і я вже не міг всестися рівно, для мене так довго плинув час, коли ми збиралися вечорами зустрічатися. Я дивився постійно на годиник с думками: коли ж я зустрінусь с тобою " },
   { photo: "photos/7.jpg", caption: "Кожну хвилину, я думав лише про тебе", text: "Коли я піднівся на говерлу, я тільки думав коли я сможу хоча б почути. Тоді я так чекав що ти мені напишеш, чи позвониш. Я так за тобою сумував, і переживав" },
   { photo: "photos/8.jpg", caption: "Тоді ти мене зачарувала", text: "Тоді я не міг не налюбуватися тобою. І я дуже вдячний, що ти мене вивела в переше накоток, мені було так весело, і так приємно с тобою туди піти. І хоча б я навчився падати красиво, та почуствувати себе коровой на льду)). НУ і мабуть рекорд я поставив, за 50 хв впасти більше 40-50 разів" },
-  { photo: "photos/9.jpg", caption: "А це просто я, хаха", text: "Неміг не добавити це шикарне фото, я туту якись альфа-самец, я тобі отвечаю, хахаха, я би хотів щоб леце було завжди таким)))" }
+  { photo: "photos/9.jpg", caption: "А це просто я, хаха", text: "Неміг не добавити це шикарне фото, я туту якись альфа-самец, я тобі отвечаю, хахаха, я би хотів щоб обличе було завжди таким)))" }
 ];
 
 const stage = document.getElementById("stage");
@@ -123,7 +124,7 @@ function createCards() {
     el.innerHTML = `
       <div class="inner">
         <div class="face front"><img src="${c.photo}" alt=""><span>${c.caption}</span></div>
-        <div class="face back">${c.text}</div>
+        <div class="face back"><div class="back-text">${c.text}</div></div>
       </div>`;
     el.addEventListener("click", () => onCardClick(i, el));
     stage.appendChild(el);
@@ -176,6 +177,7 @@ stage.addEventListener("pointerup", e => {
     setTimeout(() => (swiped = false), 0);   // щоб свайп не вважався кліком
   }
 });
+stage.addEventListener("pointercancel", () => { startX = null; });   // прокрутка тексту
 
 function onCardClick(i, el) {
   if (swiped) return;
